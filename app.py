@@ -1,3 +1,4 @@
+import streamlit as st
 df = pd.read_csv(r"C:\Users\hp\Desktop\diabetes - diabetes.csv")
 
 df.info()
