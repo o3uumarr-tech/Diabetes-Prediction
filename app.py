@@ -1,94 +1,107 @@
 import streamlit as st
-df = pd.read_csv(r"C:\Users\hp\Desktop\diabetes - diabetes.csv")
+import pandas as pd
+import numpy as np
 
-df.info()
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.svm import SVC
 
-df.describe()
+# ----------------------------
+# Page Configuration
+# ----------------------------
 
-sns.countplot(x='Outcome', data=df)
-st.pyplot(plt)
-
-sns.heatmap(df.corr(), annot=True, cmap='coolwarm')
-st.pyplot(plt)
-
-df.isnull().sum()
-
-cols = ['Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI']
-(df[cols] == 0).sum()
-
-df[cols] = df[cols].replace(0, df[cols].median())
-
-# because it's better against outliers
-
-x = df.drop(columns=['Outcome'])
-y = df['Outcome']
-
-x_trian, x_test, y_train, y_test = train_test_split(
-    x, y, test_size=0.2, random_state=0
+st.set_page_config(
+    page_title="Diabetes Prediction",
+    page_icon="🩺",
+    layout="centered"
 )
 
-svc = SVC(kernel='linear', C=0.001)
+st.title("🩺 Diabetes Prediction System")
+st.write("Predict whether a patient is likely to have diabetes using an SVM model.")
 
-svc
+# ----------------------------
+# Load Dataset
+# ----------------------------
 
-svc.fit(x_trian, y_train)
+@st.cache_data
+def load_data():
+    return pd.read_csv("diabetes - diabetes.csv")
 
-y_pred = svc.predict(x_test)
+df = load_data()
 
-st.write(f"Accuracy: {accuracy_score(y_test, y_pred):.3f}")
-print("classification report is:", classification_report(y_test, y_pred))
+@st.cache_resource
+def train_model():
 
-svc = SVC(kernel='rbf', C=0.001)
+    cols = ['Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI']
+    df[cols] = df[cols].replace(0, df[cols].median())
 
-svc.fit(x_trian, y_train)
+    x = df.drop(columns=['Outcome'])
+    y = df['Outcome']
 
-y_pred = svc.predict(x_test)
+    x_train, x_test, y_train, y_test = train_test_split(
+        x,
+        y,
+        test_size=0.2,
+        random_state=0
+    )
 
-# linear is the one with the highest accuracy score
-
-model = SVC()
-
-params = {
-    'kernel': ['linear', 'ploy', 'rbf'],
-    'C': [0.01, 0.1, 1, 10],
-    'gamma': [0.01, 0.1, 1, 10]
-}
-
-grid = GridSearchCV(model, params)
-
-grid.fit(x_trian, y_train)
-
-best_model = grid.best_estimator_
-
-grid.best_params_
-
-accuracy_score(y_test, y_pred)
-
-classification_report(y_test, y_pred)
-
-num_sv = len(best_model.support_)
-
-ratio_sv = num_sv / len(x_trian)
-
-num_sv
-
-ratio_sv
-
-# support vectors are important because they define the decision boundary
-# and the model will change without them
-
-x_noisy = x.copy()
-
-x_noisy['Glucose'] = np.random.normal(0, 10, len(x_noisy))
-
-x_train, x_test, y_train, y_test = train_test_split(
-    x_noisy, y, test_size=0.2, random_state=42
+    best_model = SVC(
+    kernel="linear",
+    C=0.01,
+    gamma=0.01
 )
 
-model.fit(x_train, y_train)
+    best_model.fit(x_train, y_train)
 
-y_pred = model.predict(x_test)
+    return best_model
 
+best_model = train_model()
+
+# ----------------------------
+# User Input
+# ----------------------------
+
+st.header("Patient Information")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    pregnancies = st.number_input("Pregnancies", min_value=0, value=1)
+    glucose = st.number_input("Glucose", min_value=0, value=120)
+    blood_pressure = st.number_input("Blood Pressure", min_value=0, value=70)
+    skin_thickness = st.number_input("Skin Thickness", min_value=0, value=20)
+
+with col2:
+    insulin = st.number_input("Insulin", min_value=0, value=79)
+    bmi = st.number_input("BMI", min_value=0.0, value=25.0)
+    pedigree = st.number_input(
+        "Diabetes Pedigree Function",
+        min_value=0.0,
+        value=0.47,
+        format="%.3f"
+    )
+    age = st.number_input("Age", min_value=1, value=30)
+
+st.divider()
+
+if st.button("Predict", use_container_width=True):
+
+    patient = pd.DataFrame({
+        "Pregnancies": [pregnancies],
+        "Glucose": [glucose],
+        "BloodPressure": [blood_pressure],
+        "SkinThickness": [skin_thickness],
+        "Insulin": [insulin],
+        "BMI": [bmi],
+        "DiabetesPedigreeFunction": [pedigree],
+        "Age": [age]
+    })
+
+    prediction = best_model.predict(patient)
+
+    if prediction[0] == 1:
+        st.error("⚠️ The patient is likely to have Diabetes.")
+    else:
+        st.success("✅ The patient is unlikely to have Diabetes.")
 
 
 
