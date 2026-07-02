@@ -6,10 +6,10 @@ df.info()
 df.describe()
 
 sns.countplot(x='Outcome', data=df)
-plt.show()
+st.pyplot(plt)
 
 sns.heatmap(df.corr(), annot=True, cmap='coolwarm')
-plt.show()
+st.pyplot(plt)
 
 df.isnull().sum()
 
@@ -35,7 +35,7 @@ svc.fit(x_trian, y_train)
 
 y_pred = svc.predict(x_test)
 
-print("accuracy score is:", accuracy_score(y_test, y_pred))
+st.write(f"Accuracy: {accuracy_score(y_test, y_pred):.3f}")
 print("classification report is:", classification_report(y_test, y_pred))
 
 svc = SVC(kernel='rbf', C=0.001)
@@ -43,18 +43,6 @@ svc = SVC(kernel='rbf', C=0.001)
 svc.fit(x_trian, y_train)
 
 y_pred = svc.predict(x_test)
-
-print("accuracy score is:", accuracy_score(y_test, y_pred))
-print("classification report is:", classification_report(y_test, y_pred))
-
-svc = SVC(kernel='poly', C=0.001)
-
-svc.fit(x_trian, y_train)
-
-y_pred = svc.predict(x_test)
-
-print("accuracy score is:", accuracy_score(y_test, y_pred))
-print("classification report is:", classification_report(y_test, y_pred))
 
 # linear is the one with the highest accuracy score
 
@@ -100,6 +88,7 @@ x_train, x_test, y_train, y_test = train_test_split(
 model.fit(x_train, y_train)
 
 y_pred = model.predict(x_test)
+
 
 
 
