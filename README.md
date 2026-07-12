@@ -100,5 +100,3 @@ Some possible improvements include:
 ## Author
 
 Omar El-Zoghby
-
-Business Information Technology Student
